@@ -1,0 +1,29 @@
+# Interactive User Registration Form
+ 
+A client-side registration form with real-time validation (Constraint Validation API), custom error messages, and localStorage persistence for the username.
+ 
+## Files
+- `index.html` – form markup with HTML5 validation attributes
+- `styles.css` – layout, error, and valid/invalid styling
+- `script.js` – validation, submit handling, localStorage
+## Validation rules
+- **Username:** required, 4–20 characters, letters/numbers/underscores
+- **Email:** required, valid email format
+- **Password:** required, 8+ characters with an uppercase letter, a lowercase letter, and a number
+
+## Reflection Questions
+
+1. **How did `event.preventDefault()` help in handling form submission?**
+   By default, submitting a form reloads the page and sends the data to a server. Calling `event.preventDefault()` in the submit handler stopped that, so I could run my own validation first. If any field was invalid, the page stayed as it was, the error messages stayed visible, and I could focus the first invalid field. If everything was valid, I could save the username, show a success message, and reset the form without a page reload.
+
+2. **What is the difference between HTML5 validation attributes and JavaScript-based validation? Why might you use both?**
+   HTML5 attributes (`required`, `minlength`, `pattern`, `type="email"`) declare the rules in the markup, and the browser checks them with no extra code. They can't express everything, though. They can't compare two fields, such as Confirm Password against Password, and they can't produce fully custom messages. JavaScript fills those gaps: I read each input's `validity` state, chose friendly messages, and used `setCustomValidity()` for the password match. Using both keeps the rules simple and declarative while still allowing custom behavior. Neither replaces server-side validation, because users can bypass client-side checks.
+
+3. **How did you use `localStorage` to persist and retrieve the username? What are its limitations for sensitive data?**
+   On a successful submit I called `localStorage.setItem('savedUsername', username)`. On page load I called `localStorage.getItem('savedUsername')` and, if a value existed, pre-filled the username field. I wrapped both calls in `try/catch` in case storage is disabled or full. localStorage is not suitable for sensitive data: it is stored as plain text, any JavaScript on the page can read it (so an XSS attack could steal it), it persists until cleared, and anyone with access to the browser can view it in DevTools. That is why I only store the username and never the password.
+
+4. **Describe a challenge you faced implementing real-time validation and how you solved it.**
+   The tricky part was the Confirm Password field. It was valid when I typed it, but if I then edited the Password field, the old "match" result went stale. I solved this by putting the match check in its own function that uses `setCustomValidity()`, and by re-validating the confirm field from the Password field's `input` listener whenever the confirm field already has a value. A second challenge was avoiding a form that is covered in red errors before the user has typed anything. I used `valid`/`invalid` classes that are added only after a field is touched, instead of relying on the `:invalid` pseudo-class.
+
+5. **How did you ensure that custom error messages were user-friendly and displayed at appropriate times?**
+   I mapped each `ValidityState` flag (`valueMissing`, `tooShort`, `typeMismatch`, `patternMismatch`, `customError`) to a specific plain-language message that says what to fix, such as "Username must be at least 4 characters (currently 2)" or "Include an uppercase letter, a lowercase letter, and a number." Messages appear on the `input` event as the user types, on `blur` for fields the user skips, and on submit for all fields at once. They clear as soon as the field becomes valid. I also reserved space for the error text in the CSS to avoid layout shifts, and used `aria-live` on the message spans so screen readers announce them.- **Confirm Password:** required, must match Password
